@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gym Workout Finder — Anatomy</title>
+  <style>
+    :root {
+      --bg-page: #f3f5fa;
+      --bg-card: #ffffff;
+      --bg-header: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.12);
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --border: #e2e8f0;
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.09);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #e0e7ff 0%, var(--bg-page) 45%, #eef2f6 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      background: var(--bg-header);
+      color: #fff;
+      padding: 18px 24px;
+      border-radius: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin: 0 auto;
+    }
+
+    select {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    select:hover, select:focus {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: #38bdf8;
+    }
+
+    select option {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .btn-load {
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-load:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(239, 68, 68, 0.45);
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1050px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .pill-badge {
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .count-badge {
+      background: #0284c7;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      transition: transform 0.25s ease;
+    }
+
+    .count-badge.bump {
+      transform: scale(1.22);
+    }
+
+    /* Human Anatomy SVG Stage */
+    .anatomy-stage {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      border-radius: 14px;
+      padding: 18px 12px 14px;
+      text-align: center;
+      color: #cbd5e1;
+    }
+
+    .anatomy-svg {
+      width: 100%;
+      max-height: 340px;
+    }
+
+    .muscle-zone {
+      fill: #334155;
+      stroke: #475569;
+      stroke-width: 1.2;
+      transition: fill 0.25s ease, filter 0.25s ease;
+    }
+
+    .muscle-zone.active {
+      fill: #ef4444;
+      stroke: #fca5a5;
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.85));
+    }
+
+    .anatomy-caption {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #94a3b8;
+    }
+
+    /* Workout Lists */
+    .workout-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 68vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .workout-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid #06b6d4;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .workout-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
+    }
+
+    .workout-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: lowercase;
+    }
+
+    .tag-muscle {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .tag-level {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .btn-select {
+      background: var(--emerald);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-select:hover {
+      background: var(--emerald-dark);
+      transform: scale(1.04);
+    }
+
+    .btn-select.added {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    /* Plan Items */
+    .plan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .plan-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #8b5cf6;
+      transition: all 0.2s ease;
+    }
+
+    .plan-item:hover {
+      background: #fff;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    .plan-item.removing {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+
+    .plan-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .check-chip {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #d1fae5;
+      color: #059669;
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .plan-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .plan-muscle {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.85rem;
+    }
+
+    .btn-remove {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+    }
+
+    .btn-remove:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-title">
+        <span class="brand-dot"></span>
+        Gym Workout Finder
+      </div>
+
+      <div class="controls">
+        <select id="muscleSelect" aria-label="Select Muscle Group">
+          <option value="chest" data-label="Chest">Chest</option>
+          <option value="biceps" data-label="Biceps">Arms (Biceps)</option>
+          <option value="triceps" data-label="Triceps">Arms (Triceps)</option>
+          <option value="lats" data-label="Back / Lats">Back (Lats)</option>
+          <option value="abdominals" data-label="Abs">Core (Abs)</option>
+          <option value="quadriceps" data-label="Quadriceps">Legs (Quads)</option>
+          <option value="hamstrings" data-label="Hamstrings">Legs (Hamstrings)</option>
+        </select>
+        <button id="loadBtn" class="btn-load" type="button">Load Workouts</button>
+      </div>
+    </header>
+
+    <main class="grid-layout">
+      <!-- Column 1: Clean Human Anatomy Diagram -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Muscle Anatomy</h2>
+          <span id="anatomyBadge" class="pill-badge">Chest</span>
+        </div>
+
+        <div class="anatomy-stage">
+          <svg class="anatomy-svg" viewBox="0 0 360 320" role="img" aria-label="Human Muscle Anatomy Diagram">
+            <text x="90" y="20" fill="#94a3b8" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.5">ANTERIOR</text>
+            <text x="270" y="20" fill="#94a3b8" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.5">POSTERIOR</text>
+
+            <!-- ANTERIOR FIGURE (x center = 90) -->
+            <circle cx="90" cy="46" r="16" fill="#475569" />
+            <rect x="83" y="62" width="14" height="10" rx="4" fill="#475569" />
+            <!-- Shoulders -->
+            <ellipse cx="56" cy="84" rx="11" ry="13" fill="#475569" />
+            <ellipse cx="124" cy="84" rx="11" ry="13" fill="#475569" />
+            <!-- Chest -->
+            <path class="muscle-zone" data-muscle="chest" d="M66,74 Q90,70 114,74 L111,104 Q90,109 69,104 Z" />
+            <!-- Biceps -->
+            <ellipse class="muscle-zone" data-muscle="biceps" cx="50" cy="112" rx="8" ry="18" transform="rotate(8 50 112)" />
+            <ellipse class="muscle-zone" data-muscle="biceps" cx="130" cy="112" rx="8" ry="18" transform="rotate(-8 130 112)" />
+            <!-- Forearms -->
+            <ellipse cx="45" cy="148" rx="6" ry="18" transform="rotate(10 45 148)" fill="#475569" />
+            <ellipse cx="135" cy="148" rx="6" ry="18" transform="rotate(-10 135 148)" fill="#475569" />
+            <!-- Abs -->
+            <rect class="muscle-zone" data-muscle="abdominals" x="75" y="108" width="30" height="48" rx="8" />
+            <!-- Quadriceps -->
+            <ellipse class="muscle-zone" data-muscle="quadriceps" cx="76" cy="196" rx="12" ry="32" />
+            <ellipse class="muscle-zone" data-muscle="quadriceps" cx="104" cy="196" rx="12" ry="32" />
+            <!-- Lower legs -->
+            <ellipse cx="76" cy="260" rx="8" ry="28" fill="#475569" />
+            <ellipse cx="104" cy="260" rx="8" ry="28" fill="#475569" />
+
+            <!-- POSTERIOR FIGURE (x center = 270) -->
+            <circle cx="270" cy="46" r="16" fill="#475569" />
+            <rect x="263" y="62" width="14" height="10" rx="4" fill="#475569" />
+            <!-- Shoulders -->
+            <ellipse cx="236" cy="84" rx="11" ry="13" fill="#475569" />
+            <ellipse cx="304" cy="84" rx="11" ry="13" fill="#475569" />
+            <!-- Lats / Back -->
+            <path class="muscle-zone" data-muscle="lats" d="M245,74 L295,74 L288,128 L252,128 Z" />
+            <!-- Triceps -->
+            <ellipse class="muscle-zone" data-muscle="triceps" cx="230" cy="112" rx="8" ry="18" transform="rotate(8 230 112)" />
+            <ellipse class="muscle-zone" data-muscle="triceps" cx="310" cy="112" rx="8" ry="18" transform="rotate(-8 310 112)" />
+            <!-- Forearms -->
+            <ellipse cx="225" cy="148" rx="6" ry="18" transform="rotate(10 225 148)" fill="#475569" />
+            <ellipse cx="315" cy="148" rx="6" ry="18" transform="rotate(-10 315 148)" fill="#475569" />
+            <!-- Glutes -->
+            <ellipse cx="258" cy="146" rx="12" ry="13" fill="#475569" />
+            <ellipse cx="282" cy="146" rx="12" ry="13" fill="#475569" />
+            <!-- Hamstrings -->
+            <ellipse class="muscle-zone" data-muscle="hamstrings" cx="256" cy="196" rx="12" ry="30" />
+            <ellipse class="muscle-zone" data-muscle="hamstrings" cx="284" cy="196" rx="12" ry="30" />
+            <!-- Calves -->
+            <ellipse cx="256" cy="260" rx="8" ry="28" fill="#475569" />
+            <ellipse cx="284" cy="260" rx="8" ry="28" fill="#475569" />
+          </svg>
+
+          <p id="anatomyCaption" class="anatomy-caption">
+            Targeted focus: <strong style="color:#f8fafc;">Chest</strong>
+          </p>
+        </div>
+      </section>
+
+      <!-- Column 2: Available Workouts -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Available Workouts</h2>
+          <span id="foundCount" style="color:#64748b;font-size:0.85rem;">0 found</span>
+        </div>
+        <div id="workoutsContainer" class="workout-list">
+          <div class="empty-state">Click <strong>Load Workouts</strong> to fetch exercises.</div>
+        </div>
+      </section>
+
+      <!-- Column 3: My Workout Plan -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">My Workout Plan</h2>
+          <span id="selectedCount" class="count-badge">0</span>
+        </div>
+        <div id="selectedContainer" class="plan-list">
+          <div class="empty-state">No workouts selected yet. Click <strong>+ Select</strong> to build your plan.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:5000";
+
+    const muscleSelect = document.getElementById("muscleSelect");
+    const loadBtn = document.getElementById("loadBtn");
+    const workoutsContainer = document.getElementById("workoutsContainer");
+    const selectedContainer = document.getElementById("selectedContainer");
+    const foundCount = document.getElementById("foundCount");
+    const selectedCount = document.getElementById("selectedCount");
+    const anatomyBadge = document.getElementById("anatomyBadge");
+    const anatomyCaption = document.getElementById("anatomyCaption");
+    const toastEl = document.getElementById("toast");
+
+    let currentWorkouts = [];
+    let currentSelected = [];
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    }
+
+    function bumpBadge() {
+      selectedCount.classList.remove("bump");
+      void selectedCount.offsetWidth;
+      selectedCount.classList.add("bump");
+    }
+
+    function syncAnatomyVisual() {
+      const opt = muscleSelect.options[muscleSelect.selectedIndex];
+      const muscle = muscleSelect.value;
+      const label = opt.dataset.label || opt.textContent;
+
+      anatomyBadge.textContent = label;
+      anatomyCaption.innerHTML = `Targeted focus: <strong style="color:#f8fafc;">${label}</strong>`;
+
+      document.querySelectorAll(".muscle-zone").forEach((zone) => {
+        zone.classList.toggle("active", zone.dataset.muscle === muscle);
+      });
+    }
+
+    function isAlreadySelected(name, muscle) {
+      return currentSelected.some(
+        (item) =>
+          item.name.toLowerCase() === name.toLowerCase() &&
+          (item.muscle || "").toLowerCase() === (muscle || "").toLowerCase()
+      );
+    }
+
+    async function loadWorkouts() {
+      syncAnatomyVisual();
+      const muscle = muscleSelect.value;
+      workoutsContainer.innerHTML = `<div class="empty-state">Loading ${muscle} workouts...</div>`;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/workouts?muscle=${encodeURIComponent(muscle)}`);
+        if (!res.ok) throw new Error("Failed to load workouts");
+        const data = await res.json();
+        currentWorkouts = Array.isArray(data) ? data : [];
+        renderWorkouts();
+      } catch (err) {
+        workoutsContainer.innerHTML = `
+          <div class="empty-state">
+            Could not reach backend on port 5000.<br/>
+            <small>Run <code>python backend\\app.py</code> in your terminal, then click <strong>Load Workouts</strong>.</small>
+          </div>`;
+        showToast("Backend not reachable on port 5000");
+      }
+    }
+
+    async function loadSelected() {
+      try {
+        const res = await fetch(`${API_BASE}/api/selected`);
+        if (!res.ok) return;
+        const data = await res.json();
+        currentSelected = Array.isArray(data) ? data : [];
+        renderSelected();
+        renderWorkouts();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function addWorkout(name, muscle) {
+      try {
+        const res = await fetch(`${API_BASE}/api/selected`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, muscle })
+        });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || "Could not add workout");
+
+        currentSelected = Array.isArray(payload.selected)
+          ? payload.selected
+          : [...currentSelected, { name, muscle }];
+
+        renderSelected();
+        renderWorkouts();
+        bumpBadge();
+        showToast(`Added "${name}"`);
+      } catch (err) {
+        showToast(err.message || "Error adding workout");
+      }
+    }
+
+    async function removeWorkout(name, muscle, rowElement) {
+      if (rowElement) rowElement.classList.add("removing");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/selected`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, muscle })
+        });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || "Could not remove workout");
+
+        currentSelected = Array.isArray(payload.selected)
+          ? payload.selected
+          : currentSelected.filter((item) => item.name.toLowerCase() !== name.toLowerCase());
+
+        setTimeout(() => {
+          renderSelected();
+          renderWorkouts();
+          bumpBadge();
+        }, 160);
+
+        showToast(`Removed "${name}"`);
+      } catch (err) {
+        if (rowElement) rowElement.classList.remove("removing");
+        showToast(err.message || "Error removing workout");
+      }
+    }
+
+    function renderWorkouts() {
+      foundCount.textContent = `${currentWorkouts.length} found`;
+      if (!currentWorkouts.length) {
+        workoutsContainer.innerHTML = `<div class="empty-state">No workouts returned for this muscle.</div>`;
+        return;
+      }
+
+      workoutsContainer.innerHTML = "";
+      currentWorkouts.forEach((w) => {
+        const name = w.name || "Workout";
+        const muscle = w.muscle || muscleSelect.value;
+        const difficulty = w.difficulty || "general";
+        const added = isAlreadySelected(name, muscle);
+
+        const card = document.createElement("div");
+        card.className = "workout-card";
+        card.innerHTML = `
+          <div>
+            <div class="workout-name">${name}</div>
+            <div class="tags">
+              <span class="tag tag-muscle">${muscle}</span>
+              <span class="tag tag-level">${difficulty}</span>
+            </div>
+          </div>
+          <button class="btn-select ${added ? "added" : ""}" type="button">
+            ${added ? "✓ Added" : "+ Select"}
+          </button>
+        `;
+
+        card.querySelector(".btn-select").addEventListener("click", () => {
+          if (added) removeWorkout(name, muscle);
+          else addWorkout(name, muscle);
+        });
+
+        workoutsContainer.appendChild(card);
+      });
+    }
+
+    function renderSelected() {
+      selectedCount.textContent = currentSelected.length;
+      if (!currentSelected.length) {
+        selectedContainer.innerHTML = `
+          <div class="empty-state">No workouts selected yet. Click <strong>+ Select</strong> to build your plan.</div>
+        `;
+        return;
+      }
+
+      selectedContainer.innerHTML = "";
+      currentSelected.forEach((item) => {
+        const name = item.name || "Workout";
+        const muscle = item.muscle || "general";
+
+        const row = document.createElement("div");
+        row.className = "plan-item";
+        row.innerHTML = `
+          <div class="plan-left">
+            <span class="check-chip">✓</span>
+            <span class="plan-text">${name} <span class="plan-muscle">(${muscle})</span></span>
+          </div>
+          <button class="btn-remove" type="button" title="Remove workout" aria-label="Remove ${name}">✕</button>
+        `;
+
+        row.querySelector(".btn-remove").addEventListener("click", () => {
+          removeWorkout(name, muscle, row);
+        });
+
+        selectedContainer.appendChild(row);
+      });
+    }
+
+    loadBtn.addEventListener("click", loadWorkouts);
+    muscleSelect.addEventListener("change", () => {
+      syncAnatomyVisual();
+      loadWorkouts();
+    });
+
+    syncAnatomyVisual();
+    loadSelected();
+    loadWorkouts();
+  </script>
+</body>
+</html>cd backend

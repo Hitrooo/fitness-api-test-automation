@@ -1,0 +1,38 @@
+﻿name: API Tests (Newman CI)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install backend dependencies & start Flask server
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          python app.py &
+          sleep 3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Newman API test suite
+        run: |
+          npm install -g newman
+          newman run "postman/Fitness App API.postman_collection.json" \
+            --env-var "base_url=http://127.0.0.1:5000"

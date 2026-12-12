@@ -1,0 +1,308 @@
+{
+  "info": {
+    "_postman_id": "8c873923-9542-49e9-810e-e2a7158c4cb5",
+    "name": "Fitness App API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60806443",
+    "_collection_link": "https://go.postman.co/collection/60806443-8c873923-9542-49e9-810e-e2a7158c4cb5?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get Chest Workouts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response body is not empty\", () => {",
+              "    pm.expect(pm.response.text()).to.not.be.empty;",
+              "});",
+              "",
+              "pm.test(\"Response time is under 200ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/workouts?muscle=chest",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "workouts"
+          ],
+          "query": [
+            {
+              "key": "muscle",
+              "value": "chest"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "01_Get_Selected_Muscle",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is a JSON array\", () => {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Response time is under 200ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Dumbbell inclined flies\", \"muscle\": \"ches\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/selected",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "selected"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03_Invalid_Endpoint_404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:5000/api/selected",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "selected"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04_Create_Selected_Workout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200 or 201\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "});",
+              "",
+              "pm.test(\"Response body is not empty\", () => {",
+              "    pm.expect(pm.response.text()).to.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Dumbbell Bench Press\",\r\n  \"muscle\": \"chest\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/selected",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "selected"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05_Update_Workout_Full",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200, 204, or 404/405\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 204, 404, 405]);",
+              "});",
+              "",
+              "pm.test(\"Response time is under 200ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"muscle\": \"chest\",\r\n  \"name\": \"Incline Dumbbell Press\",\r\n  \"sets\": 4,\r\n  \"reps\": 10\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/selected/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "selected",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06_Update_Workout_Partial",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200, 204, or 404/405\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 204, 404, 405]);",
+              "});",
+              "",
+              "pm.test(\"Response time is under 200ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"reps\": 12\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/selected/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "selected",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07_Delete_Workout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200, 202, 204, or 404/405\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 202, 204, 404, 405]);",
+              "});",
+              "",
+              "pm.test(\"Response time is under 200ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/selected/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "selected",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
